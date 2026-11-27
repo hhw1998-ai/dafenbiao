@@ -40,16 +40,19 @@ module.exports = async (req, res) => {
   b = b || {};
   const company = String(b.company || "").trim();
   const position = String(b.position || "").trim();
+  const contact = String(b.contact || "").trim();
   const aiUsage = String(b.aiUsage || "").trim();
   const deepDive = b.deepDive === true;
   if (!company || company.length > 100) return json(res, 400, { ok: false, error: "bad_company" });
   if (!position || position.length > 50) return json(res, 400, { ok: false, error: "bad_position" });
+  if (!contact || contact.length > 100) return json(res, 400, { ok: false, error: "bad_contact" });
   if (!AI_USAGE.includes(aiUsage)) return json(res, 400, { ok: false, error: "bad_ai_usage" });
 
   const lead = {
     ts: new Date().toISOString(),
     company,
     position,
+    contact,
     aiUsage,
     deepDive,
   };

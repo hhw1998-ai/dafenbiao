@@ -248,12 +248,14 @@ section{margin-top:56px}
 <div class="modal-overlay" id="leadModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="leadTitle">
     <h2 id="leadTitle">开始打分前，先认识一下</h2>
-    <p class="sub">4 个小问题，30 秒填完，填完直接打分。不想填也可以跳过。</p>
+    <p class="sub">5 个小问题，30 秒填完，填完直接打分。不想填也可以跳过。</p>
     <form id="leadForm" novalidate>
       <label class="field" for="fCompany">公司名称</label>
       <input type="text" id="fCompany" name="company" placeholder="如：济南××科技有限公司" autocomplete="organization" required>
       <label class="field" for="fPosition">职位</label>
       <input type="text" id="fPosition" name="position" placeholder="如：总经理 / 运营负责人" autocomplete="organization-title" required>
+      <label class="field" for="fContact">联系方式（微信号或手机号）</label>
+      <input type="text" id="fContact" name="contact" placeholder="如：微信 HHWSDQC / 手机号" autocomplete="tel" required>
       <span class="field" style="display:block;margin-top:20px;font-size:14px;font-weight:700;color:#22F4CB">公司目前对 AI 的使用情况</span>
       <div class="pills" id="aiUsagePills">
         <label class="pill"><input type="radio" name="aiUsage" value="刚开始用">刚开始用</label>
@@ -355,12 +357,13 @@ document.querySelectorAll(".pills").forEach(function (group) {
 function leadAnswers() {
   var company = document.getElementById("fCompany").value.trim();
   var position = document.getElementById("fPosition").value.trim();
+  var contact = document.getElementById("fContact").value.trim();
   var aiUsage = (leadForm.querySelector('input[name="aiUsage"]:checked') || {}).value || "";
   var deepDive = (leadForm.querySelector('input[name="deepDive"]:checked') || {}).value || "";
-  return { company: company, position: position, aiUsage: aiUsage, deepDive: deepDive };
+  return { company: company, position: position, contact: contact, aiUsage: aiUsage, deepDive: deepDive };
 }
 function leadCopyText(a) {
-  return "公司：" + a.company + "\n职位：" + a.position + "\nAI使用情况：" + a.aiUsage + "\n深入交流：" + (a.deepDive === "yes" ? "想深入聊聊" : "暂时不用");
+  return "公司：" + a.company + "\n职位：" + a.position + "\n联系方式：" + a.contact + "\nAI使用情况：" + a.aiUsage + "\n深入交流：" + (a.deepDive === "yes" ? "想深入聊聊" : "暂时不用");
 }
 function leadShowCopy(a) {
   leadStatus.className = "status err";
@@ -393,6 +396,7 @@ leadForm.addEventListener("submit", function (ev) {
   var a = leadAnswers();
   if (!a.company) { leadStatus.className = "status err"; leadStatus.textContent = "公司名称还没填。"; document.getElementById("fCompany").focus(); return; }
   if (!a.position) { leadStatus.className = "status err"; leadStatus.textContent = "职位还没填。"; document.getElementById("fPosition").focus(); return; }
+  if (!a.contact) { leadStatus.className = "status err"; leadStatus.textContent = "联系方式还没填（微信号或手机号，方便联系你）。"; document.getElementById("fContact").focus(); return; }
   if (!a.aiUsage) { leadStatus.className = "status err"; leadStatus.textContent = "选一下公司目前 AI 用到哪一步。"; return; }
   if (!a.deepDive) { leadStatus.className = "status err"; leadStatus.textContent = "选一下要不要约深入交流。"; return; }
   leadStatus.className = "status"; leadStatus.textContent = "";
@@ -400,7 +404,7 @@ leadForm.addEventListener("submit", function (ev) {
   fetch("/api/submit", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ company: a.company, position: a.position, aiUsage: a.aiUsage, deepDive: a.deepDive === "yes" })
+    body: JSON.stringify({ company: a.company, position: a.position, contact: a.contact, aiUsage: a.aiUsage, deepDive: a.deepDive === "yes" })
   }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (data) {
     if (data && data.ok) {
       leadMark("submitted");

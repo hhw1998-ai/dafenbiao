@@ -38,7 +38,7 @@ td{color:rgba(242,239,230,.85)}
   <p style="margin:0">共 <b id="count" style="color:#22F4CB">0</b> 条线索 <button type="button" id="refreshBtn" style="margin-left:12px">刷新</button></p>
   <div style="overflow-x:auto">
   <table>
-    <thead><tr><th>提交时间</th><th>公司</th><th>职位</th><th>AI 使用情况</th><th>深入交流</th></tr></thead>
+    <thead><tr><th>提交时间</th><th>公司</th><th>职位</th><th>联系方式</th><th>AI 使用情况</th><th>深入交流</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   </div>
@@ -82,7 +82,7 @@ function load() {
     countEl.textContent = leads.length;
     emptyMsg.hidden = leads.length > 0;
     rowsEl.innerHTML = leads.slice().reverse().map(function (l) {
-      return "<tr><td>" + esc(fmt(l.ts)) + "</td><td>" + esc(l.company) + "</td><td>" + esc(l.position) + "</td><td>" + esc(l.aiUsage) + "</td><td class=\"" + (l.deepDive ? "yes" : "") + "\">" + (l.deepDive ? "想深入聊聊" : "暂时不用") + "</td></tr>";
+      return "<tr><td>" + esc(fmt(l.ts)) + "</td><td>" + esc(l.company) + "</td><td>" + esc(l.position) + "</td><td>" + esc(l.contact) + "</td><td>" + esc(l.aiUsage) + "</td><td class=\"" + (l.deepDive ? "yes" : "") + "\">" + (l.deepDive ? "想深入聊聊" : "暂时不用") + "</td></tr>";
     }).join("");
   }).catch(function () {
     loginErr.textContent = "读取失败（网络问题）。";
