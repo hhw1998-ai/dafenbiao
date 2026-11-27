@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三最三可打分表 · 企业版</title>
+<meta name="description" content="三最三可打分表：每项 1-5 分，找到最值得交给 AI 的一件事。">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0B1220;color:#F2EFE6;font-family:system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.6}
+.wrap{max-width:768px;margin:0 auto;padding:96px 24px}
+h1,h2,h3,.serif{font-family:Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif}
+h1{font-size:40px;line-height:1.25;margin:16px 0 0}
+h2{font-size:24px;margin:0}
+h3{font-size:20px;margin:4px 0 0}
+a{color:#22F4CB}
+.eyebrow{margin:32px 0 0;font-size:14px;font-weight:700;letter-spacing:.3em;color:#22F4CB}
+.lead{margin:20px 0 0;font-size:16px;color:rgba(242,239,230,.7)}
+.btn-download{display:inline-block;margin-top:32px;padding:16px 32px;background:#22F4CB;color:#0B1220;font-size:16px;font-weight:700;text-decoration:none}
+.btn-download:hover{opacity:.9}
+.note{margin:12px 0 0;font-size:14px;color:rgba(242,239,230,.5)}
+.card{background:#12233F;border:1px solid #2E4E77;padding:20px 24px}
+section{margin-top:56px}
+.item{margin-top:24px}
+.item-top{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.group{font-size:14px;font-weight:700;color:#22F4CB}
+.small{font-size:12px;color:rgba(242,239,230,.4)}
+.anchor{margin:16px 0 0;font-size:14px;line-height:1.7;color:rgba(242,239,230,.7)}
+.anchor b{color:#F2EFE6}
+.score-row{display:flex;gap:8px;margin-top:20px}
+.score-btn{width:44px;height:44px;font-size:18px;font-weight:700;background:transparent;color:rgba(242,239,230,.7);border:1px solid rgba(242,239,230,.25);cursor:pointer;padding:0}
+.score-btn.selected{background:#22F4CB;color:#0A0908;border-color:#22F4CB}
+.totals{margin-top:24px;border:2px solid rgba(242,239,230,.2);padding:24px}
+.totals.done{border-color:#22F4CB}
+.totals-line{margin:0;font-size:16px}
+.totals-line b{font-variant-numeric:tabular-nums}
+.muted{color:rgba(242,239,230,.55)}
+.verdict{margin:16px 0 0;font-size:24px;font-weight:700;line-height:1.4;font-family:Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn-outline{border:1px solid #22F4CB;color:#22F4CB;background:transparent;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.btn-ghost{border:1px solid rgba(242,239,230,.25);color:rgba(242,239,230,.7);background:transparent;padding:8px 16px;font-size:14px;cursor:pointer}
+.quad-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.quad h3{color:#22F4CB}
+.quad p{margin:8px 0 0;font-size:16px;color:rgba(242,239,230,.7)}
+.quad .cond{margin:0;font-size:14px;color:rgba(242,239,230,.5)}
+.notice{margin-top:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{border:1px solid rgba(242,239,230,.25);padding:6px 12px;font-size:14px;color:rgba(242,239,230,.8)}
+.about{border-top:1px solid rgba(242,239,230,.15);padding-top:48px}
+.about-grid{display:grid;grid-template-columns:280px 1fr;gap:24px;margin-top:24px}
+.about-grid img{width:100%;border:1px solid #2E4E77;display:block}
+.name{font-family:Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:30px;font-weight:700;margin:0}
+.about-grid ul{margin:16px 0 0;padding-left:20px;color:rgba(242,239,230,.7)}
+.about-grid li{margin-top:8px}
+.wechat-grid{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center}
+.wechat-grid img{width:100%;max-width:220px;border:1px solid #2E4E77;background:#F2EFE6;display:block}
+.footer{margin-top:32px;border-top:1px solid rgba(242,239,230,.15);padding-top:24px;font-size:14px;color:rgba(242,239,230,.4)}
+@media (max-width:640px){
+  .wrap{padding-top:64px}
+  h1{font-size:32px}
+  .quad-grid,.about-grid,.wechat-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<p class="eyebrow">三最三可打分表 · 企业版</p>
+<h1>给一段业务流程打分，<br>找到最值得先交给 AI 的一个点</h1>
+<p class="lead">每项 1–5 分，按锚点打；打完看下面的判读。</p>
+<p class="lead">适合谁：想先跑通一段业务流程的团队——管理者、部门负责人。打分对象是一段流程，需要你能拿到这段流程的真实数据。</p>
+<a class="btn-download" href="../dafenbiao/三最三可打分表-企业版.xlsx" download>↓ 下载完整打分表（Excel）</a>
+<p class="note">表格带自动合计和判读公式，下载后直接在 Excel 里打分也行。</p>
+
+<div class="card" style="margin-top:48px">
+<p style="margin:0"><b style="color:#22F4CB">打给谁：</b>一段具体的业务流程。先选最磨人的一段，只打这一段，别贪多。</p>
+<p style="margin:12px 0 0"><b style="color:#22F4CB">怎么打：</b>每项 1–5 分，1 分 = 基本没有，3 分 = 有一半，5 分 = 非常明显；拿不准就打 3 分，别空着。先打分，再看判读，别先想结论再填分。</p>
+<p style="margin:12px 0 0"><b style="color:#22F4CB">怎么判：</b>三可合计 ≥12 且三最合计 ≥10 → 优先做；三最合计 ≥10 但三可不到 12 → 先补基准和口径，再做；三可合计 ≥12 但三最不到 10 → 可以做，排后面；两项都不到 → 先放一放。</p>
+</div>
+
+<section>
+<h2>在线打分</h2>
+<p class="muted" style="margin:8px 0 0;font-size:14px">点一下就是打分，6 项打完，判读自动出来。</p>
+<div class="card item">
+  <div class="item-top"><span class="group">三最 · 质地</span></div>
+  <h3>最重复</h3>
+  <p class="anchor"><b>1 分：</b>一年跑不了几次</p>
+  <p class="anchor"><b>3 分：</b>每月跑几次</p>
+  <p class="anchor"><b>5 分：</b>每天 / 每周都在跑</p>
+  <p class="anchor"><b>打分时看什么：</b>月频次、涉及人数、涉及部门数。例：报价、报销审核、简历初筛、客户咨询回复</p>
+  <div class="score-row"><button type="button" class="score-btn" data-i="0" data-v="1" aria-pressed="false" aria-label="最重复打 1 分">1</button><button type="button" class="score-btn" data-i="0" data-v="2" aria-pressed="false" aria-label="最重复打 2 分">2</button><button type="button" class="score-btn" data-i="0" data-v="3" aria-pressed="false" aria-label="最重复打 3 分">3</button><button type="button" class="score-btn" data-i="0" data-v="4" aria-pressed="false" aria-label="最重复打 4 分">4</button><button type="button" class="score-btn" data-i="0" data-v="5" aria-pressed="false" aria-label="最重复打 5 分">5</button></div>
+</div>
+<div class="card item">
+  <div class="item-top"><span class="group">三最 · 质地</span></div>
+  <h3>最低效</h3>
+  <p class="anchor"><b>1 分：</b>流程顺畅，没人抱怨</p>
+  <p class="anchor"><b>3 分：</b>偶尔卡住、返工</p>
+  <p class="anchor"><b>5 分：</b>天天有人催、经常返工、跨部门扯皮</p>
+  <p class="anchor"><b>打分时看什么：</b>等待时长、返工率、跨部门交接次数。例：报价要等三个人签字、合同来回改五版</p>
+  <div class="score-row"><button type="button" class="score-btn" data-i="1" data-v="1" aria-pressed="false" aria-label="最低效打 1 分">1</button><button type="button" class="score-btn" data-i="1" data-v="2" aria-pressed="false" aria-label="最低效打 2 分">2</button><button type="button" class="score-btn" data-i="1" data-v="3" aria-pressed="false" aria-label="最低效打 3 分">3</button><button type="button" class="score-btn" data-i="1" data-v="4" aria-pressed="false" aria-label="最低效打 4 分">4</button><button type="button" class="score-btn" data-i="1" data-v="5" aria-pressed="false" aria-label="最低效打 5 分">5</button></div>
+</div>
+<div class="card item">
+  <div class="item-top"><span class="group">三最 · 质地</span></div>
+  <h3>最能被 AI 改造</h3>
+  <p class="anchor"><b>1 分：</b>全凭经验，没标准</p>
+  <p class="anchor"><b>3 分：</b>有流程但没写成标准</p>
+  <p class="anchor"><b>5 分：</b>输入输出固定、判断规则明确、资料已电子化、出错可复核</p>
+  <p class="anchor"><b>打分时看什么：</b>标准化程度、资料电子化、规则明确度、风险可控度。例：按标准审核合同条款、按清单初筛简历</p>
+  <div class="score-row"><button type="button" class="score-btn" data-i="2" data-v="1" aria-pressed="false" aria-label="最能被 AI 改造打 1 分">1</button><button type="button" class="score-btn" data-i="2" data-v="2" aria-pressed="false" aria-label="最能被 AI 改造打 2 分">2</button><button type="button" class="score-btn" data-i="2" data-v="3" aria-pressed="false" aria-label="最能被 AI 改造打 3 分">3</button><button type="button" class="score-btn" data-i="2" data-v="4" aria-pressed="false" aria-label="最能被 AI 改造打 4 分">4</button><button type="button" class="score-btn" data-i="2" data-v="5" aria-pressed="false" aria-label="最能被 AI 改造打 5 分">5</button></div>
+</div>
+<div class="card item">
+  <div class="item-top"><span class="group">三可 · 估值</span><span class="small">下面三项是估值</span></div>
+  <h3>可计算</h3>
+  <p class="anchor"><b>1 分：</b>投入产出算不清</p>
+  <p class="anchor"><b>3 分：</b>能算个大概</p>
+  <p class="anchor"><b>5 分：</b>月度人力成本、节省、投入都算得出，ROI 清楚</p>
+  <p class="anchor"><b>打分时看什么：</b>现在的人力成本、AI 接手后省多少、投入多少。例：报价流程月省 40 小时</p>
+  <div class="score-row"><button type="button" class="score-btn" data-i="3" data-v="1" aria-pressed="false" aria-label="可计算打 1 分">1</button><button type="button" class="score-btn" data-i="3" data-v="2" aria-pressed="false" aria-label="可计算打 2 分">2</button><button type="button" class="score-btn" data-i="3" data-v="3" aria-pressed="false" aria-label="可计算打 3 分">3</button><button type="button" class="score-btn" data-i="3" data-v="4" aria-pressed="false" aria-label="可计算打 4 分">4</button><button type="button" class="score-btn" data-i="3" data-v="5" aria-pressed="false" aria-label="可计算打 5 分">5</button></div>
+</div>
+<div class="card item">
+  <div class="item-top"><span class="group">三可 · 估值</span></div>
+  <h3>可衡量</h3>
+  <p class="anchor"><b>1 分：</b>没有指标</p>
+  <p class="anchor"><b>3 分：</b>有指标没基准</p>
+  <p class="anchor"><b>5 分：</b>指标 + 基准 + 责任人都有</p>
+  <p class="anchor"><b>打分时看什么：</b>指标（处理时长、错误率、响应速度）、基准、责任人。例：报价响应从 3 天到当天，有记录</p>
+  <div class="score-row"><button type="button" class="score-btn" data-i="4" data-v="1" aria-pressed="false" aria-label="可衡量打 1 分">1</button><button type="button" class="score-btn" data-i="4" data-v="2" aria-pressed="false" aria-label="可衡量打 2 分">2</button><button type="button" class="score-btn" data-i="4" data-v="3" aria-pressed="false" aria-label="可衡量打 3 分">3</button><button type="button" class="score-btn" data-i="4" data-v="4" aria-pressed="false" aria-label="可衡量打 4 分">4</button><button type="button" class="score-btn" data-i="4" data-v="5" aria-pressed="false" aria-label="可衡量打 5 分">5</button></div>
+</div>
+<div class="card item">
+  <div class="item-top"><span class="group">三可 · 估值</span></div>
+  <h3>可对比</h3>
+  <p class="anchor"><b>1 分：</b>说不出好在哪</p>
+  <p class="anchor"><b>3 分：</b>能说快了，没数字</p>
+  <p class="anchor"><b>5 分：</b>上线前后同口径对比，定期复盘</p>
+  <p class="anchor"><b>打分时看什么：</b>口径一致吗、多久复盘一次、结果向谁汇报。例：上线前后三个月，处理时长、错误率两栏对比</p>
+  <div class="score-row"><button type="button" class="score-btn" data-i="5" data-v="1" aria-pressed="false" aria-label="可对比打 1 分">1</button><button type="button" class="score-btn" data-i="5" data-v="2" aria-pressed="false" aria-label="可对比打 2 分">2</button><button type="button" class="score-btn" data-i="5" data-v="3" aria-pressed="false" aria-label="可对比打 3 分">3</button><button type="button" class="score-btn" data-i="5" data-v="4" aria-pressed="false" aria-label="可对比打 4 分">4</button><button type="button" class="score-btn" data-i="5" data-v="5" aria-pressed="false" aria-label="可对比打 5 分">5</button></div>
+</div>
+<div class="totals" id="totals">
+<p class="totals-line">三最合计：<b id="sanZui">0</b> <span class="muted">/ 15</span>　三可合计：<b id="sanKe">0</b> <span class="muted">/ 15</span>　总分：<b id="total">0</b> <span class="muted">/ 30</span></p>
+<p class="verdict" id="verdict">还差 6 项，6 项打完，判读就出来了。</p>
+<div class="actions">
+<button type="button" class="btn-outline" id="fillExample">填入示例：报价流程</button>
+<button type="button" class="btn-ghost" id="clearScores">清空重打</button>
+</div>
+</div>
+</section>
+
+<section>
+<h2>判读：两轴一看就知道怎么办</h2>
+<div class="quad-grid">
+<div class="card quad">
+  <p class="cond">右上（三最 ≥10，三可 ≥12）</p>
+  <h3>优先做</h3>
+  <p>值得做，也算得清账，第一批就做它。</p>
+</div>
+<div class="card quad">
+  <p class="cond">左上（三最 ≥10，三可 &lt;12）</p>
+  <h3>先补课</h3>
+  <p>点很好，但先把基准和口径补齐再动手。</p>
+</div>
+<div class="card quad">
+  <p class="cond">右下（三最 &lt;10，三可 ≥12）</p>
+  <h3>可以做，排后面</h3>
+  <p>算得清，但价值一般，小步验证。</p>
+</div>
+<div class="card quad">
+  <p class="cond">左下（三最 &lt;10，三可 &lt;12）</p>
+  <h3>先放一放</h3>
+  <p>这个点现在不值得做，换一个点。</p>
+</div>
+</div>
+<p class="card notice">注意：三可的门槛更高（合计 12 分，且三项都不低于 3 分），因为算不清账的点，做了也向老板交代不了。三可里任何一项低于 3 分，结论自动降一级——先把这一项补齐。</p>
+</section>
+
+<section>
+<h2>打分示例：报价流程怎么打</h2>
+<div class="card" style="margin-top:24px">
+<p style="margin:0">最重复 5（每天都在跑）｜最低效 4（等签字、改版最磨人）｜最能被 AI 改造 4（有标准报价模板和审核规则）｜可计算 4（月省 40 小时）｜可衡量 4（响应时长有记录）｜可对比 3（没做过上线前后对比）</p>
+<p style="margin:16px 0 0">三最合计 13，三可合计 11 → 结论：先补课。点很好，但先把对比口径定下来（上线前记一个月基准），再动手。</p>
+</div>
+</section>
+
+<section>
+<h2>先从哪段开始打？</h2>
+<p class="muted" style="margin:12px 0 0">常见候选：</p>
+<div class="chips"><span class="chip">报价流程</span><span class="chip">合同审核</span><span class="chip">客户咨询回复</span><span class="chip">日报周报汇总</span><span class="chip">招聘简历初筛</span><span class="chip">费用报销审核</span><span class="chip">会议纪要分发</span><span class="chip">数据报表制作</span></div>
+</section>
+
+<section class="about">
+<h2>关于我</h2>
+<div class="about-grid">
+<img src="../dafenbiao/poster.jpg" alt="黄宏伟个人简介海报">
+<div>
+<p class="name">黄宏伟</p>
+<p class="muted" style="margin:8px 0 0">和君咨询顾问 · 和君商学十九届</p>
+<p style="margin:8px 0 0">用咨询的结构化思维，推动 AI 在企业中的真实落地。</p>
+<ul>
+<li>工信体系人才中心特聘 AI 讲师</li>
+<li>waytoAGI 社区济南核心共创</li>
+<li>workbuddy 城市活动分享嘉宾</li>
+<li>济南区域 FDE 生态联盟推动者</li>
+</ul>
+<p class="muted" style="margin:16px 0 0">近期奖项：山东省人工智能创新创意大赛一等奖、中技协数据要素应用大赛铜牌、济南首届 AI 泉客松二等奖。</p>
+<p class="muted" style="margin:16px 0 0">base 济南，服务山东，链接全国。</p>
+</div>
+</div>
+</section>
+
+<section>
+<div class="card">
+<div class="wechat-grid">
+<img src="../dafenbiao/wechat-qr.jpg" alt="黄宏伟微信二维码">
+<div>
+<h2>加我微信</h2>
+<p class="muted" style="margin:12px 0 0">长按识别加微信，备注「三最三可」。</p>
+<p class="muted" style="margin:8px 0 0">微信号：HHWSDQC</p>
+<p class="muted" style="margin:8px 0 0">打完分不知道下一步怎么走，可以把分数发我看看。</p>
+</div>
+</div>
+</div>
+</section>
+
+<p class="muted" style="margin-top:48px;font-size:14px">想先从自己手头的工作入手？ <a href="../dafenbiao-geren/" style="font-weight:700">去个人版 →</a></p>
+<p class="footer">宏伟 · 图穹纪</p>
+</main>
+<script>
+var scores = [null, null, null, null, null, null];
+var EXAMPLE = [5, 4, 4, 4, 4, 3];
+function getVerdict(sanZui, sanKe, sanKeMin) {
+  if (sanKeMin >= 3 && sanKe >= 12 && sanZui >= 10) return "\u2605 \u4f18\u5148\u505a\uff1a\u503c\u5f97\u505a\uff0c\u4e5f\u7b97\u5f97\u6e05\u8d26\uff0c\u7b2c\u4e00\u6279\u5c31\u505a\u5b83";
+  if (sanZui >= 10) return "\u5148\u8865\u8bfe\uff1a\u70b9\u5f88\u597d\uff0c\u4f46\u5148\u628a\u57fa\u51c6\u548c\u53e3\u5f84\u8865\u9f50\u518d\u52a8\u624b";
+  if (sanKe >= 12) return "\u53ef\u4ee5\u505a\uff0c\u6392\u540e\u9762\uff1a\u7b97\u5f97\u6e05\uff0c\u4f46\u4ef7\u503c\u4e00\u822c\uff0c\u5c0f\u6b65\u9a8c\u8bc1";
+  return "\u5148\u653e\u4e00\u653e\uff1a\u8fd9\u4e2a\u70b9\u73b0\u5728\u4e0d\u503c\u5f97\u505a\uff0c\u6362\u4e00\u4e2a\u70b9";
+}
+function render() {
+  var doneCount = 0, i, v;
+  for (i = 0; i < 6; i++) { if (scores[i] !== null) doneCount++; }
+  var n0 = scores[0] || 0, n1 = scores[1] || 0, n2 = scores[2] || 0;
+  var n3 = scores[3] || 0, n4 = scores[4] || 0, n5 = scores[5] || 0;
+  var sanZui = n0 + n1 + n2, sanKe = n3 + n4 + n5, total = sanZui + sanKe;
+  var sanKeMin = Math.min(n3, n4, n5);
+  document.getElementById("sanZui").textContent = sanZui;
+  document.getElementById("sanKe").textContent = sanKe;
+  document.getElementById("total").textContent = total;
+  var box = document.getElementById("totals");
+  var verdictEl = document.getElementById("verdict");
+  if (doneCount === 6) {
+    box.className = "totals done";
+    verdictEl.textContent = getVerdict(sanZui, sanKe, sanKeMin);
+  } else {
+    box.className = "totals";
+    verdictEl.textContent = "\u8fd8\u5dee " + (6 - doneCount) + " \u9879\uff0c6 \u9879\u6253\u5b8c\uff0c\u5224\u8bfb\u5c31\u51fa\u6765\u4e86\u3002";
+  }
+  var btns = document.querySelectorAll(".score-btn");
+  for (i = 0; i < btns.length; i++) {
+    var b = btns[i];
+    var sel = scores[parseInt(b.getAttribute("data-i"), 10)] === parseInt(b.getAttribute("data-v"), 10);
+    if (sel) { b.className = "score-btn selected"; b.setAttribute("aria-pressed", "true"); }
+    else { b.className = "score-btn"; b.setAttribute("aria-pressed", "false"); }
+  }
+}
+document.querySelectorAll(".score-btn").forEach(function (b) {
+  b.addEventListener("click", function () {
+    scores[parseInt(b.getAttribute("data-i"), 10)] = parseInt(b.getAttribute("data-v"), 10);
+    render();
+  });
+});
+document.getElementById("fillExample").addEventListener("click", function () {
+  scores = EXAMPLE.slice();
+  render();
+});
+document.getElementById("clearScores").addEventListener("click", function () {
+  scores = [null, null, null, null, null, null];
+  render();
+});
+render();
+</script>
+</body>
+</html>
