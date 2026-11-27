@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>问卷线索 · 企业版打分表</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0B1220;color:#F2EFE6;font-family:system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding:64px 24px}
+h1{font-size:28px;margin:0;font-family:Georgia,"Songti SC","STSong",serif}
+.muted{color:rgba(242,239,230,.55);font-size:14px}
+.card{background:#12233F;border:1px solid #2E4E77;padding:20px 24px;margin-top:24px}
+input[type=password]{padding:12px 14px;font-size:16px;background:#0B1220;color:#F2EFE6;border:1px solid #2E4E77;outline:none;width:240px;max-width:100%}
+input[type=password]:focus{border-color:#22F4CB}
+button{border:1px solid #22F4CB;color:#22F4CB;background:transparent;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}
+button.solid{background:#22F4CB;color:#0B1220;border:0}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}
+th,td{border:1px solid #2E4E77;padding:8px 10px;text-align:left;vertical-align:top}
+th{color:#22F4CB;white-space:nowrap}
+td{color:rgba(242,239,230,.85)}
+.yes{color:#22F4CB;font-weight:700}
+.err{color:#FF9A9A}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>问卷线索</h1>
+<p class="muted">企业版打分表前置问卷收到的提交。仅你可见，不要把这个地址发出去。</p>
+<div class="card" id="loginCard">
+  <p style="margin:0 0 12px">输入查看密码：</p>
+  <input type="password" id="pw" placeholder="查看密码" autocomplete="current-password">
+  <button type="button" class="solid" id="loginBtn" style="margin-left:8px">查看</button>
+  <p class="err" id="loginErr" style="margin:12px 0 0"></p>
+</div>
+<div class="card" id="dataCard" hidden>
+  <p style="margin:0">共 <b id="count" style="color:#22F4CB">0</b> 条线索 <button type="button" id="refreshBtn" style="margin-left:12px">刷新</button></p>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>提交时间</th><th>公司</th><th>职位</th><th>AI 使用情况</th><th>深入交流</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <p class="muted" id="emptyMsg" style="margin:16px 0 0" hidden>还没有提交。</p>
+</div>
+</main>
+<script>
+var pwInput = document.getElementById("pw");
+var loginErr = document.getElementById("loginErr");
+var dataCard = document.getElementById("dataCard");
+var loginCard = document.getElementById("loginCard");
+var rowsEl = document.getElementById("rows");
+var countEl = document.getElementById("count");
+var emptyMsg = document.getElementById("emptyMsg");
+var pw = "";
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function fmt(ts) {
+  try {
+    var d = new Date(ts);
+    return d.toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false });
+  } catch (e) { return String(ts || ""); }
+}
+function load() {
+  loginErr.textContent = "";
+  fetch("/api/leads?pw=" + encodeURIComponent(pw)).then(function (r) {
+    return r.json().catch(function () { return {}; });
+  }).then(function (data) {
+    if (!data || !data.ok) {
+      loginErr.textContent = data && data.error === "unauthorized" ? "密码不对。" : "读取失败（后台还没配好或网络问题）。";
+      dataCard.hidden = true;
+      loginCard.hidden = false;
+      return;
+    }
+    loginCard.hidden = true;
+    dataCard.hidden = false;
+    var leads = Array.isArray(data.leads) ? data.leads : [];
+    countEl.textContent = leads.length;
+    emptyMsg.hidden = leads.length > 0;
+    rowsEl.innerHTML = leads.slice().reverse().map(function (l) {
+      return "<tr><td>" + esc(fmt(l.ts)) + "</td><td>" + esc(l.company) + "</td><td>" + esc(l.position) + "</td><td>" + esc(l.aiUsage) + "</td><td class=\"" + (l.deepDive ? "yes" : "") + "\">" + (l.deepDive ? "想深入聊聊" : "暂时不用") + "</td></tr>";
+    }).join("");
+  }).catch(function () {
+    loginErr.textContent = "读取失败（网络问题）。";
+  });
+}
+document.getElementById("loginBtn").addEventListener("click", function () {
+  pw = pwInput.value;
+  if (!pw) { loginErr.textContent = "先输入密码。"; return; }
+  load();
+});
+pwInput.addEventListener("keydown", function (e) {
+  if (e.key === "Enter") document.getElementById("loginBtn").click();
+});
+document.getElementById("refreshBtn").addEventListener("click", load);
+pwInput.focus();
+</script>
+</body>
+</html>

@@ -55,6 +55,27 @@ section{margin-top:56px}
 .wechat-grid{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center}
 .wechat-grid img{width:100%;max-width:220px;border:1px solid #2E4E77;background:#F2EFE6;display:block}
 .footer{margin-top:32px;border-top:1px solid rgba(242,239,230,.15);padding-top:24px;font-size:14px;color:rgba(242,239,230,.4)}
+/* 企业问卷弹窗 */
+.modal-overlay{position:fixed;inset:0;background:rgba(11,18,32,.88);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;z-index:100;overflow-y:auto}
+.modal-overlay[hidden]{display:none}
+.modal{background:#12233F;border:1px solid #2E4E77;max-width:520px;width:100%;padding:28px 28px 24px;margin:auto}
+.modal h2{font-size:24px}
+.modal .sub{margin:8px 0 0;font-size:14px;color:rgba(242,239,230,.6)}
+.modal label.field{display:block;margin-top:20px;font-size:14px;font-weight:700;color:#22F4CB}
+.modal input[type=text]{width:100%;margin-top:8px;padding:12px 14px;font-size:16px;background:#0B1220;color:#F2EFE6;border:1px solid #2E4E77;outline:none}
+.modal input[type=text]:focus{border-color:#22F4CB}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pills label{margin:0}
+.pill{border:1px solid rgba(242,239,230,.3);padding:8px 14px;font-size:14px;color:rgba(242,239,230,.85);cursor:pointer;background:transparent}
+.pill input{position:absolute;opacity:0;pointer-events:none}
+.pill.on{background:#22F4CB;color:#0A0908;border-color:#22F4CB;font-weight:700}
+.modal .btn-submit{width:100%;margin-top:24px;padding:14px;background:#22F4CB;color:#0B1220;font-size:16px;font-weight:700;border:0;cursor:pointer}
+.modal .btn-submit:disabled{opacity:.5;cursor:default}
+.modal .skip{display:block;margin:14px auto 0;background:none;border:0;color:rgba(242,239,230,.55);font-size:14px;cursor:pointer;text-decoration:underline}
+.modal .status{margin:14px 0 0;font-size:14px;line-height:1.6}
+.modal .status.err{color:#FF9A9A}
+.modal .status.ok{color:#22F4CB}
+.modal .btn-copy{margin-top:12px;border:1px solid #22F4CB;color:#22F4CB;background:transparent;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer}
 @media (max-width:640px){
   .wrap{padding-top:64px}
   h1{font-size:32px}
@@ -214,14 +235,42 @@ section{margin-top:56px}
 <p class="muted" style="margin:12px 0 0">长按识别加微信，备注「三最三可」。</p>
 <p class="muted" style="margin:8px 0 0">微信号：HHWSDQC</p>
 <p class="muted" style="margin:8px 0 0">打完分不知道下一步怎么走，可以把分数发我看看。</p>
+<p style="margin:16px 0 0"><button type="button" id="reopenLeadWechat" style="border:1px solid #22F4CB;color:#22F4CB;background:transparent;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer">企业方：约一次深入交流</button></p>
 </div>
 </div>
 </div>
 </section>
 
-<p class="muted" style="margin-top:48px;font-size:14px">想先从自己手头的工作入手？ <a href="../dafenbiao-geren/" style="font-weight:700">去个人版 →</a></p>
+<p class="muted" style="margin-top:48px;font-size:14px">想先从自己手头的工作入手？ <a href="../dafenbiao-geren/" style="font-weight:700">去个人版 →</a>　·　<button type="button" id="reopenLead" style="background:none;border:0;padding:0;color:#22F4CB;font-size:14px;cursor:pointer;text-decoration:underline">企业方：重新填写问卷</button></p>
 <p class="footer">宏伟 · 图穹纪</p>
 </main>
+
+<div class="modal-overlay" id="leadModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="leadTitle">
+    <h2 id="leadTitle">开始打分前，先认识一下</h2>
+    <p class="sub">4 个小问题，30 秒填完，填完直接打分。不想填也可以跳过。</p>
+    <form id="leadForm" novalidate>
+      <label class="field" for="fCompany">公司名称</label>
+      <input type="text" id="fCompany" name="company" placeholder="如：济南××科技有限公司" autocomplete="organization" required>
+      <label class="field" for="fPosition">职位</label>
+      <input type="text" id="fPosition" name="position" placeholder="如：总经理 / 运营负责人" autocomplete="organization-title" required>
+      <span class="field" style="display:block;margin-top:20px;font-size:14px;font-weight:700;color:#22F4CB">公司目前对 AI 的使用情况</span>
+      <div class="pills" id="aiUsagePills">
+        <label class="pill"><input type="radio" name="aiUsage" value="刚开始用">刚开始用</label>
+        <label class="pill"><input type="radio" name="aiUsage" value="使用中">使用中</label>
+        <label class="pill"><input type="radio" name="aiUsage" value="系统化使用">系统化使用</label>
+      </div>
+      <span class="field" style="display:block;margin-top:20px;font-size:14px;font-weight:700;color:#22F4CB">想约一次深入交流吗？</span>
+      <div class="pills" id="deepDivePills">
+        <label class="pill"><input type="radio" name="deepDive" value="yes">想，欢迎来企业看看</label>
+        <label class="pill"><input type="radio" name="deepDive" value="no">暂时不用</label>
+      </div>
+      <p class="status" id="leadStatus" aria-live="polite"></p>
+      <button type="submit" class="btn-submit" id="leadSubmit">提交，开始打分</button>
+      <button type="button" class="skip" id="leadSkip">跳过，直接打分</button>
+    </form>
+  </div>
+</div>
 <script>
 var scores = [null, null, null, null, null, null];
 var EXAMPLE = [5, 4, 4, 4, 4, 3];
@@ -273,6 +322,112 @@ document.getElementById("clearScores").addEventListener("click", function () {
   render();
 });
 render();
+
+/* ---- 企业问卷（打分前弹窗） ---- */
+var LEAD_KEY = "dafenbiao-qiye-lead";
+var leadModal = document.getElementById("leadModal");
+var leadForm = document.getElementById("leadForm");
+var leadStatus = document.getElementById("leadStatus");
+var leadSubmit = document.getElementById("leadSubmit");
+
+function leadDone() {
+  try { return !!localStorage.getItem(LEAD_KEY); } catch (e) { return false; }
+}
+function leadMark(v) {
+  try { localStorage.setItem(LEAD_KEY, v); } catch (e) {}
+}
+function leadOpen() {
+  leadModal.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function leadClose() {
+  leadModal.hidden = true;
+  document.body.style.overflow = "";
+}
+/* 选项 pill 选中态 */
+document.querySelectorAll(".pills").forEach(function (group) {
+  group.addEventListener("change", function (ev) {
+    group.querySelectorAll(".pill").forEach(function (p) { p.classList.remove("on"); });
+    var lab = ev.target.closest("label.pill");
+    if (lab) lab.classList.add("on");
+  });
+});
+function leadAnswers() {
+  var company = document.getElementById("fCompany").value.trim();
+  var position = document.getElementById("fPosition").value.trim();
+  var aiUsage = (leadForm.querySelector('input[name="aiUsage"]:checked') || {}).value || "";
+  var deepDive = (leadForm.querySelector('input[name="deepDive"]:checked') || {}).value || "";
+  return { company: company, position: position, aiUsage: aiUsage, deepDive: deepDive };
+}
+function leadCopyText(a) {
+  return "公司：" + a.company + "\n职位：" + a.position + "\nAI使用情况：" + a.aiUsage + "\n深入交流：" + (a.deepDive === "yes" ? "想深入聊聊" : "暂时不用");
+}
+function leadShowCopy(a) {
+  leadStatus.className = "status err";
+  leadStatus.innerHTML = "提交没成功（网络或后台还没配好）。别丢了这条线索：点下面复制，微信发我就行。";
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-copy";
+  btn.textContent = "复制我的回答";
+  btn.addEventListener("click", function () {
+    var text = leadCopyText(a);
+    function done() { btn.textContent = "已复制，去微信发我"; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { leadFallbackCopy(text, done); });
+    } else { leadFallbackCopy(text, done); }
+  });
+  leadStatus.appendChild(document.createElement("br"));
+  leadStatus.appendChild(btn);
+}
+function leadFallbackCopy(text, done) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+leadForm.addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  var a = leadAnswers();
+  if (!a.company) { leadStatus.className = "status err"; leadStatus.textContent = "公司名称还没填。"; document.getElementById("fCompany").focus(); return; }
+  if (!a.position) { leadStatus.className = "status err"; leadStatus.textContent = "职位还没填。"; document.getElementById("fPosition").focus(); return; }
+  if (!a.aiUsage) { leadStatus.className = "status err"; leadStatus.textContent = "选一下公司目前 AI 用到哪一步。"; return; }
+  if (!a.deepDive) { leadStatus.className = "status err"; leadStatus.textContent = "选一下要不要约深入交流。"; return; }
+  leadStatus.className = "status"; leadStatus.textContent = "";
+  leadSubmit.disabled = true; leadSubmit.textContent = "提交中…";
+  fetch("/api/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ company: a.company, position: a.position, aiUsage: a.aiUsage, deepDive: a.deepDive === "yes" })
+  }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (data) {
+    if (data && data.ok) {
+      leadMark("submitted");
+      leadStatus.className = "status ok";
+      leadStatus.textContent = "已收到，开始打分吧。";
+      setTimeout(leadClose, 900);
+    } else {
+      leadSubmit.disabled = false; leadSubmit.textContent = "提交，开始打分";
+      leadShowCopy(a);
+    }
+  }).catch(function () {
+    leadSubmit.disabled = false; leadSubmit.textContent = "提交，开始打分";
+    leadShowCopy(a);
+  });
+});
+document.getElementById("leadSkip").addEventListener("click", function () {
+  leadMark("skipped");
+  leadClose();
+});
+function leadReopen() {
+  leadStatus.className = "status"; leadStatus.textContent = "";
+  leadSubmit.disabled = false; leadSubmit.textContent = "提交，开始打分";
+  leadOpen();
+}
+document.getElementById("reopenLead").addEventListener("click", leadReopen);
+document.getElementById("reopenLeadWechat").addEventListener("click", leadReopen);
+if (!leadDone()) { leadOpen(); }
 </script>
 </body>
 </html>
