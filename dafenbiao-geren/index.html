@@ -55,6 +55,27 @@ section{margin-top:56px}
 .wechat-grid{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center}
 .wechat-grid img{width:100%;max-width:220px;border:1px solid #2E4E77;background:#F2EFE6;display:block}
 .footer{margin-top:32px;border-top:1px solid rgba(242,239,230,.15);padding-top:24px;font-size:14px;color:rgba(242,239,230,.4)}
+/* 个人问卷弹窗 */
+.modal-overlay{position:fixed;inset:0;background:rgba(11,18,32,.88);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;z-index:100;overflow-y:auto}
+.modal-overlay[hidden]{display:none}
+.modal{background:#12233F;border:1px solid #2E4E77;max-width:520px;width:100%;padding:28px 28px 24px;margin:auto}
+.modal h2{font-size:24px}
+.modal .sub{margin:8px 0 0;font-size:14px;color:rgba(242,239,230,.6)}
+.modal label.field{display:block;margin-top:20px;font-size:14px;font-weight:700;color:#22F4CB}
+.modal input[type=text]{width:100%;margin-top:8px;padding:12px 14px;font-size:16px;background:#0B1220;color:#F2EFE6;border:1px solid #2E4E77;outline:none}
+.modal input[type=text]:focus{border-color:#22F4CB}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pills label{margin:0}
+.pill{border:1px solid rgba(242,239,230,.3);padding:8px 14px;font-size:14px;color:rgba(242,239,230,.85);cursor:pointer;background:transparent}
+.pill input{position:absolute;opacity:0;pointer-events:none}
+.pill.on{background:#22F4CB;color:#0A0908;border-color:#22F4CB;font-weight:700}
+.modal .btn-submit{width:100%;margin-top:24px;padding:14px;background:#22F4CB;color:#0B1220;font-size:16px;font-weight:700;border:0;cursor:pointer}
+.modal .btn-submit:disabled{opacity:.5;cursor:default}
+.modal .skip{display:block;margin:14px auto 0;background:none;border:0;color:rgba(242,239,230,.55);font-size:14px;cursor:pointer;text-decoration:underline}
+.modal .status{margin:14px 0 0;font-size:14px;line-height:1.6}
+.modal .status.err{color:#FF9A9A}
+.modal .status.ok{color:#22F4CB}
+.modal .btn-copy{margin-top:12px;border:1px solid #22F4CB;color:#22F4CB;background:transparent;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer}
 @media (max-width:640px){
   .wrap{padding-top:64px}
   h1{font-size:32px}
@@ -214,14 +235,43 @@ section{margin-top:56px}
 <p class="muted" style="margin:12px 0 0">长按识别加微信，备注「三最三可」。</p>
 <p class="muted" style="margin:8px 0 0">微信号：HHWSDQC</p>
 <p class="muted" style="margin:8px 0 0">打完分不知道下一步怎么走，可以把分数发我看看。</p>
+<p style="margin:16px 0 0"><button type="button" id="reopenLeadWechat" style="border:1px solid #22F4CB;color:#22F4CB;background:transparent;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer">想学 AI / 定制工作流</button></p>
 </div>
 </div>
 </div>
 </section>
 
-<p class="muted" style="margin-top:48px;font-size:14px">你是团队负责人，想给一段业务流程打分？ <a href="../dafenbiao-qiye/" style="font-weight:700">去企业版 →</a></p>
+<p class="muted" style="margin-top:48px;font-size:14px">你是团队负责人，想给一段业务流程打分？ <a href="../dafenbiao-qiye/" style="font-weight:700">去企业版 →</a>　·　<button type="button" id="reopenLead" style="background:none;border:0;padding:0;color:#22F4CB;font-size:14px;cursor:pointer;text-decoration:underline">重新填写问卷</button></p>
 <p class="footer">宏伟 · 图穹纪</p>
 </main>
+
+<div class="modal-overlay" id="leadModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="leadTitle">
+    <h2 id="leadTitle">开始打分前，先认识一下</h2>
+    <p class="sub">4 个小问题，30 秒填完，填完直接打分。不想填也可以跳过。</p>
+    <form id="leadForm" novalidate>
+      <span class="field" style="display:block;margin-top:20px;font-size:14px;font-weight:700;color:#22F4CB">你有 AI 培训的需求吗？</span>
+      <div class="pills" id="trainingPills">
+        <label class="pill"><input type="radio" name="training" value="yes">有，想学</label>
+        <label class="pill"><input type="radio" name="training" value="no">暂时没有</label>
+      </div>
+      <label class="field" for="fDirection">想学习哪个方向</label>
+      <input type="text" id="fDirection" name="direction" placeholder="如：写作、办公提效、编程、做视频……">
+      <label class="field" for="fContact">联系方式（微信号或手机号）</label>
+      <input type="text" id="fContact" name="contact" placeholder="如：微信 HHWSDQC / 手机号" autocomplete="tel" required>
+      <span class="field" style="display:block;margin-top:20px;font-size:14px;font-weight:700;color:#22F4CB">想给自己定制工作流或产品吗？</span>
+      <div class="pills" id="customPills">
+        <label class="pill"><input type="radio" name="customIdea" value="yes">有想法</label>
+        <label class="pill"><input type="radio" name="customIdea" value="no">暂时没有</label>
+      </div>
+      <label class="field" for="fIdeaDetail">简单说说你的想法（可选）</label>
+      <input type="text" id="fIdeaDetail" name="ideaDetail" placeholder="如：想把每周汇报自动生成、想做个个人知识库……">
+      <p class="status" id="leadStatus" aria-live="polite"></p>
+      <button type="submit" class="btn-submit" id="leadSubmit">提交，开始打分</button>
+      <button type="button" class="skip" id="leadSkip">跳过，直接打分</button>
+    </form>
+  </div>
+</div>
 <script>
 var scores = [null, null, null, null, null, null];
 var EXAMPLE = [5, 4, 4, 4, 3, 3];
@@ -273,6 +323,120 @@ document.getElementById("clearScores").addEventListener("click", function () {
   render();
 });
 render();
+
+/* ---- 个人问卷（打分前弹窗） ---- */
+var LEAD_KEY = "dafenbiao-geren-lead";
+var leadModal = document.getElementById("leadModal");
+var leadForm = document.getElementById("leadForm");
+var leadStatus = document.getElementById("leadStatus");
+var leadSubmit = document.getElementById("leadSubmit");
+
+function leadDone() {
+  try { return !!localStorage.getItem(LEAD_KEY); } catch (e) { return false; }
+}
+function leadMark(v) {
+  try { localStorage.setItem(LEAD_KEY, v); } catch (e) {}
+}
+function leadOpen() {
+  leadModal.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function leadClose() {
+  leadModal.hidden = true;
+  document.body.style.overflow = "";
+}
+/* 选项 pill 选中态 */
+document.querySelectorAll(".pills").forEach(function (group) {
+  group.addEventListener("change", function (ev) {
+    group.querySelectorAll(".pill").forEach(function (p) { p.classList.remove("on"); });
+    var lab = ev.target.closest("label.pill");
+    if (lab) lab.classList.add("on");
+  });
+});
+function leadAnswers() {
+  var training = (leadForm.querySelector('input[name="training"]:checked') || {}).value || "";
+  var direction = document.getElementById("fDirection").value.trim();
+  var contact = document.getElementById("fContact").value.trim();
+  var customIdea = (leadForm.querySelector('input[name="customIdea"]:checked') || {}).value || "";
+  var ideaDetail = document.getElementById("fIdeaDetail").value.trim();
+  return { training: training, direction: direction, contact: contact, customIdea: customIdea, ideaDetail: ideaDetail };
+}
+function leadCopyText(a) {
+  var lines = [
+    "AI培训需求：" + (a.training === "yes" ? "有，想学" : "暂时没有"),
+    "想学方向：" + (a.direction || "没填"),
+    "联系方式：" + a.contact,
+    "定制想法：" + (a.customIdea === "yes" ? "有想法" : "暂时没有")
+  ];
+  if (a.ideaDetail) lines.push("想法详情：" + a.ideaDetail);
+  return lines.join("\n");
+}
+function leadShowCopy(a) {
+  leadStatus.className = "status err";
+  leadStatus.innerHTML = "提交没成功（网络或后台还没配好）。别丢了这条线索：点下面复制，微信发我就行。";
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-copy";
+  btn.textContent = "复制我的回答";
+  btn.addEventListener("click", function () {
+    var text = leadCopyText(a);
+    function done() { btn.textContent = "已复制，去微信发我"; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { leadFallbackCopy(text, done); });
+    } else { leadFallbackCopy(text, done); }
+  });
+  leadStatus.appendChild(document.createElement("br"));
+  leadStatus.appendChild(btn);
+}
+function leadFallbackCopy(text, done) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+leadForm.addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  var a = leadAnswers();
+  if (!a.training) { leadStatus.className = "status err"; leadStatus.textContent = "选一下有没有 AI 培训的需求。"; return; }
+  if (a.training === "yes" && !a.direction) { leadStatus.className = "status err"; leadStatus.textContent = "想学哪个方向还没填。"; document.getElementById("fDirection").focus(); return; }
+  if (!a.contact) { leadStatus.className = "status err"; leadStatus.textContent = "联系方式还没填（微信号或手机号，方便联系你）。"; document.getElementById("fContact").focus(); return; }
+  if (!a.customIdea) { leadStatus.className = "status err"; leadStatus.textContent = "选一下要不要给自己定制工作流或产品。"; return; }
+  leadStatus.className = "status"; leadStatus.textContent = "";
+  leadSubmit.disabled = true; leadSubmit.textContent = "提交中…";
+  fetch("/api/submit-personal", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ training: a.training === "yes", direction: a.direction, contact: a.contact, customIdea: a.customIdea === "yes", ideaDetail: a.ideaDetail })
+  }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (data) {
+    if (data && data.ok) {
+      leadMark("submitted");
+      leadStatus.className = "status ok";
+      leadStatus.textContent = "已收到，开始打分吧。";
+      setTimeout(leadClose, 900);
+    } else {
+      leadSubmit.disabled = false; leadSubmit.textContent = "提交，开始打分";
+      leadShowCopy(a);
+    }
+  }).catch(function () {
+    leadSubmit.disabled = false; leadSubmit.textContent = "提交，开始打分";
+    leadShowCopy(a);
+  });
+});
+document.getElementById("leadSkip").addEventListener("click", function () {
+  leadMark("skipped");
+  leadClose();
+});
+function leadReopen() {
+  leadStatus.className = "status"; leadStatus.textContent = "";
+  leadSubmit.disabled = false; leadSubmit.textContent = "提交，开始打分";
+  leadOpen();
+}
+document.getElementById("reopenLead").addEventListener("click", leadReopen);
+document.getElementById("reopenLeadWechat").addEventListener("click", leadReopen);
+if (!leadDone()) { leadOpen(); }
 </script>
 </body>
 </html>

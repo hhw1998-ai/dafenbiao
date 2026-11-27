@@ -35,11 +35,22 @@ td{color:rgba(242,239,230,.85)}
   <p class="err" id="loginErr" style="margin:12px 0 0"></p>
 </div>
 <div class="card" id="dataCard" hidden>
-  <p style="margin:0">共 <b id="count" style="color:#22F4CB">0</b> 条线索 <button type="button" id="refreshBtn" style="margin-left:12px">刷新</button></p>
-  <div style="overflow-x:auto">
+  <p style="margin:0">
+    <button type="button" id="tabBiz" class="solid">企业线索</button>
+    <button type="button" id="tabPersonal">个人线索</button>
+    <span style="margin-left:12px">共 <b id="count" style="color:#22F4CB">0</b> 条</span>
+    <button type="button" id="refreshBtn" style="margin-left:12px">刷新</button>
+  </p>
+  <div style="overflow-x:auto" id="bizTableWrap">
   <table>
     <thead><tr><th>提交时间</th><th>公司</th><th>职位</th><th>联系方式</th><th>AI 使用情况</th><th>深入交流</th></tr></thead>
     <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <div style="overflow-x:auto" id="personalTableWrap" hidden>
+  <table>
+    <thead><tr><th>提交时间</th><th>培训需求</th><th>学习方向</th><th>联系方式</th><th>定制想法</th><th>想法详情</th></tr></thead>
+    <tbody id="rowsPersonal"></tbody>
   </table>
   </div>
   <p class="muted" id="emptyMsg" style="margin:16px 0 0" hidden>还没有提交。</p>
@@ -51,9 +62,15 @@ var loginErr = document.getElementById("loginErr");
 var dataCard = document.getElementById("dataCard");
 var loginCard = document.getElementById("loginCard");
 var rowsEl = document.getElementById("rows");
+var rowsPersonalEl = document.getElementById("rowsPersonal");
+var bizTableWrap = document.getElementById("bizTableWrap");
+var personalTableWrap = document.getElementById("personalTableWrap");
+var tabBiz = document.getElementById("tabBiz");
+var tabPersonal = document.getElementById("tabPersonal");
 var countEl = document.getElementById("count");
 var emptyMsg = document.getElementById("emptyMsg");
 var pw = "";
+var kind = "biz"; // biz | personal
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
@@ -67,7 +84,8 @@ function fmt(ts) {
 }
 function load() {
   loginErr.textContent = "";
-  fetch("/api/leads?pw=" + encodeURIComponent(pw)).then(function (r) {
+  var url = "/api/leads?pw=" + encodeURIComponent(pw) + (kind === "personal" ? "&kind=personal" : "");
+  fetch(url).then(function (r) {
     return r.json().catch(function () { return {}; });
   }).then(function (data) {
     if (!data || !data.ok) {
@@ -81,13 +99,30 @@ function load() {
     var leads = Array.isArray(data.leads) ? data.leads : [];
     countEl.textContent = leads.length;
     emptyMsg.hidden = leads.length > 0;
-    rowsEl.innerHTML = leads.slice().reverse().map(function (l) {
-      return "<tr><td>" + esc(fmt(l.ts)) + "</td><td>" + esc(l.company) + "</td><td>" + esc(l.position) + "</td><td>" + esc(l.contact) + "</td><td>" + esc(l.aiUsage) + "</td><td class=\"" + (l.deepDive ? "yes" : "") + "\">" + (l.deepDive ? "想深入聊聊" : "暂时不用") + "</td></tr>";
-    }).join("");
+    if (kind === "personal") {
+      rowsPersonalEl.innerHTML = leads.slice().reverse().map(function (l) {
+        return "<tr><td>" + esc(fmt(l.ts)) + "</td><td class=\"" + (l.training ? "yes" : "") + "\">" + (l.training ? "有，想学" : "暂时没有") + "</td><td>" + esc(l.direction) + "</td><td>" + esc(l.contact) + "</td><td class=\"" + (l.customIdea ? "yes" : "") + "\">" + (l.customIdea ? "有想法" : "暂时没有") + "</td><td>" + esc(l.ideaDetail) + "</td></tr>";
+      }).join("");
+    } else {
+      rowsEl.innerHTML = leads.slice().reverse().map(function (l) {
+        return "<tr><td>" + esc(fmt(l.ts)) + "</td><td>" + esc(l.company) + "</td><td>" + esc(l.position) + "</td><td>" + esc(l.contact) + "</td><td>" + esc(l.aiUsage) + "</td><td class=\"" + (l.deepDive ? "yes" : "") + "\">" + (l.deepDive ? "想深入聊聊" : "暂时不用") + "</td></tr>";
+      }).join("");
+    }
   }).catch(function () {
     loginErr.textContent = "读取失败（网络问题）。";
   });
 }
+function setKind(k) {
+  kind = k;
+  var isBiz = k === "biz";
+  bizTableWrap.hidden = !isBiz;
+  personalTableWrap.hidden = isBiz;
+  tabBiz.className = isBiz ? "solid" : "";
+  tabPersonal.className = isBiz ? "" : "solid";
+  load();
+}
+document.getElementById("tabBiz").addEventListener("click", function () { setKind("biz"); });
+document.getElementById("tabPersonal").addEventListener("click", function () { setKind("personal"); });
 document.getElementById("loginBtn").addEventListener("click", function () {
   pw = pwInput.value;
   if (!pw) { loginErr.textContent = "先输入密码。"; return; }
